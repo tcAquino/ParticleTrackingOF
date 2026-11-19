@@ -7,17 +7,20 @@
 # 0 - Success
 # 1 - Failure
 
-GREEN='\033[1;32m'
-RED='\033[1;31m'
-NC='\033[0m'
+cd "$(dirname "$(readlink -f "$0")")" ||
+    { echo "ptof_make_all : Could not cd to script path" ; exit 1 ; }
+
+green='\033[1;32m'
+red='\033[1;31m'
+nc='\033[0m'
 
 if [[ "$#" -ne 2 ]] && [[ "$#" -ne 3 ]] ; then
-    echo -e "${RED}Bad parameters.${NC}"
+    echo -e "${red}bad parameters.${nc}"
     exit 1
 fi
 
-SCRIPT_DIR=$(dirname -- "$( readlink -f -- "$0"; )")
-readarray -t models < "$SCRIPT_DIR/models"
+script_dir=$(dirname -- "$( readlink -f -- "$0"; )")
+readarray -t models < "$script_dir/models"
 
 err=0
 for model in "${models[@]}"
@@ -27,9 +30,9 @@ do
 done
 
 if [[ err -ne 0 ]] ; then
-  echo -e "${RED}$err model compilations failed.${NC}"
+  echo -e "${red}$err model compilations failed.${nc}"
   exit 1
 else
-  echo -e "${GREEN}All models compiled successfuly.${NC}"
+  echo -e "${green}all models compiled successfuly.${nc}"
   exit 0
 fi
