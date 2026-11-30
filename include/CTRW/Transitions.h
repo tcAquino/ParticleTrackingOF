@@ -205,7 +205,7 @@ public:
                                     Boundary &&boundary = {})
       : _step_length{step_length}, _jump_generator{std::forward<JumpGenerator>(
                                        jump_generator)},
-        _velocity_field{VelocityFromGenerator{this->jump_generator}},
+        _velocity_field{VelocityFromGenerator{this->_jump_generator}},
         _boundary{std::forward<Boundary>(boundary)} {}
 
   template <typename State> void operator()(State &state) {
