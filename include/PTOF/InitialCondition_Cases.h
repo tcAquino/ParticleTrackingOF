@@ -19,7 +19,6 @@
 #include "PTOF/Useful.h"
 #include "Stochastic/Random.h"
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <fieldTypes.H>
 #include <memory>

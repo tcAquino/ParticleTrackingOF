@@ -9,7 +9,6 @@
 #ifndef PTOF_FIELD_H
 #define PTOF_FIELD_H
 
-#include "General/Operation.h"
 #include "PTOF/CheckOptions.h"
 #include "PTOF/Useful.h"
 #include <Vector2D.H>
@@ -18,7 +17,6 @@
 #include <interpolationCellPoint.H>
 #include <memory>
 #include <point.H>
-#include <stdexcept>
 #include <type_traits>
 #include <vector.H>
 
