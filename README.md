@@ -8,17 +8,17 @@ and owner of the OPENFOAM® and OpenCFD® trade marks.
 ## Dependencies
 
 PTOF is meant to be used on a Linux system. It has mostly been tested under
-Ubuntu v22.04. It is also expected to work on MacOS but is less tested there.
+Ubuntu v22, 24, and 26 and Fedora 45. It is also expected to work on MacOS but
+is less tested there.
 
 Required external libraries (free and open-source):
 - OpenFOAM : CFD software (https://www.openfoam.com/)
 
-A version of the `g++` or `clang++` compiler compatible with C++17 and OpenMP
-v4.5 are required. Note that the same compiler used for OpenFOAM should be used
-to avoid (dynamic) linking issues. For compilation of parallel implementations
-with `clang++`, LLVM's OpenMP must be installed (to install from the terminal,
-run `brew install libomp` on MacOS or `sudo apt install libomp-dev` on Linux
-Debian/Ubuntu).
+Executables using the library must be compiled and linked to external
+dependencies locally using a version of the g++ or clang++ compiler compatible
+with C++17 and OpenMP v4.5 or greater. Note that the same compiler used for
+OpenFOAM should be used to avoid (dynamic) linking issues. Developer tools and
+the developer version of OpenFOAM are needed.
 
 ## Documentation
 
