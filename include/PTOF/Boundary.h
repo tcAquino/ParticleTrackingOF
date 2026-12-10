@@ -446,6 +446,8 @@ cartesian_boundary_position(Patch const &patch, Mesh const &mesh,
  *
  * @param patch_id Boundary patch id.
  *
+ * @param mesh Mesh object.
+ *
  * @param dim Spatial dimensionality.
  *
  * @return Pair of axis dimension and position.

@@ -31,9 +31,8 @@ struct Directories {
   /**
    * @brief Constructor.
    *
-   * @param dir_case Case directory.
+   * @param dir Case directory.
    *
-   * @param dir_output Output directory relative to \p dir.
    */
   Directories(std::string const &dir)
       : dir{std::filesystem::canonical(io::expand_home_and_env(dir))},
