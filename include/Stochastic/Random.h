@@ -133,9 +133,9 @@ struct RNGThreaded<par::ParallelOptions::Serial, Engine_t> {
 
   auto operator()() { return _rng(); }
 
-  auto min() { return Engine_t::min(); }
+  static constexpr auto min() { return Engine_t::min(); }
 
-  auto max() { return Engine_t::max(); }
+  static constexpr auto max() { return Engine_t::max(); }
 
 private:
   Engine_t _rng;
