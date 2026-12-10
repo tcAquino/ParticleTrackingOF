@@ -8,14 +8,14 @@
 # 1 - Failure
 
 cd "$(dirname "$(readlink -f "$0")")" ||
-    { echo "ptof_make_all : Could not cd to script path" ; exit 1 ; }
+    { echo "$(basename "$0"): could not cd to script path" >&2 ; exit 1 ; }
 
 green='\033[1;32m'
 red='\033[1;31m'
 nc='\033[0m'
 
 if [[ "$#" -ne 2 ]] && [[ "$#" -ne 3 ]] ; then
-    echo -e "${red}bad parameters.${nc}"
+    echo -e "$(basename "$0"): ${red}bad parameters${nc}" >&2
     exit 1
 fi
 
@@ -30,9 +30,11 @@ do
 done
 
 if [[ err -ne 0 ]] ; then
-  echo -e "${red}$err model compilations failed.${nc}"
-  exit 1
+    echo -e "$(basename "$0"): \
+${red}$err model compilations failed${nc}" >&2
+    exit 1
 else
-  echo -e "${green}all models compiled successfuly.${nc}"
-  exit 0
+    echo -e "$(basename "$0"): \
+${green}all models compiled successfuly${nc}" >&2
+    exit 0
 fi

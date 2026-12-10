@@ -3,12 +3,17 @@
 # - Main cpp file name, without extension
 # - Model name
 # - Parallelization option (serial or parallel)
+# - Output directory (build/default by default)
 # Exit codes:
 # 0 - Success
 # 1 - Failure
 
-if [[ "$#" -ne 3 ]] ; then
-    echo "$(basename "$0") : Expected model name and parallelization option."
+cd "$(dirname "$(readlink -f "$0")")" ||
+    { echo "$(basename "$0"): could not cd to script path" ; exit 1 ; }
+
+if [[ "$#" -le 2 ]] ; then
+    echo "$(basename "$0"): \
+expected model name and parallelization option" >&2
     exit 1
 fi
 
@@ -17,34 +22,54 @@ if [[ "${3,,}" = "serial" ]] ; then
 elif [[ "${3,,}" = "parallel" ]] ; then
     parallel="Parallel"
 else
-    echo "$(basename "$0") : Parallelization option should be serial or parallel, got ${3}."
+    echo "$(basename "$0"): \
+parallelization option should be serial or parallel, got ${3}" >&2
     exit 1
 fi
 
+build_dir="${4:-.}"
+mkdir -p "${build_dir}"
+
 match="$(grep -nosm 1 "using ParallelOption =[^;]*;$" ${1}.cpp)"
 if [[ -z "$match" ]] ; then
-    echo "$(basename "$0") : Parallelization option not found in ${1}.cpp. Declaration must be in a single line."
+    echo "$(basename "$0"): \
+parallelization option not found in ${1}.cpp; \
+declaration must be in a single line" >&2
     exit 1
 else
     lineno="$(cut -d ':' -f1 <<< "$match")"
     pattern="$(cut -d ':' -f 2- <<< "$match")"
-    sed -i.bak "${lineno}s/${pattern}/using ParallelOption = par::ParallelOptions::${parallel};/" "${1}.cpp" && rm "${1}.cpp.bak"
-    if [[ "$?" -ne 0 ]] ; then
-	echo "$(basename "$0") : Failed to substitute parallel option in ${1}.cpp"
+    replacement="using ParallelOption = par::ParallelOptions::${parallel};"
+    if ! {
+            sed "${lineno}s/${pattern}/${replacement}/" "${1}.cpp" \
+                > "${build_dir}/${1}.cpp.tmp" &&
+                mv "${build_dir}/${1}.cpp.tmp" "${build_dir}/${1}.cpp"
+        }; then
+        rm -f "${build_dir}/${1}.cpp.tmp"
+        echo "$(basename "$0"):\
+failed to substitute parallel option in ${1}.cpp" >&2
+        exit 1
     fi
 fi
 
 match="$(grep -nosm 1 "using Model =[^;]*;$" ${1}.cpp)"
 if [[ -z "$lineno" ]] ; then
-    echo "$(basename "$0") : Model definition not found in ${1}.cpp. Declaration must be in a single line."
+    echo "$(basename "$0"): \
+model definition not found in ${1}.cpp; \
+declaration must be in a single line" >&2
     exit 1
 else
     lineno="$(cut -d ':' -f1 <<< "$match")"
     pattern="$(cut -d ':' -f 2- <<< "$match")"
-    sed -i.bak "${lineno}s/${pattern}/using Model = ptof::Model::${2};/" "${1}.cpp" && rm "${1}.cpp.bak"
-    if [[ "$?" -ne 0 ]] ; then
-        echo "$(basename "$0") : Failed to substitute model definition in ${1}.cpp"
+    replacement="using Model = ptof::Model::${2};"
+    if ! {
+            sed "${lineno}s/${pattern}/${replacement}/" "${1}.cpp" \
+                > "${build_dir}/${1}.cpp.tmp" &&
+                mv "${build_dir}/${1}.cpp.tmp" "${build_dir}/${1}.cpp"
+        }; then
+        rm -f "${build_dir}/${1}.cpp.tmp"
+        echo "$(basename "$0"):\
+failed to substitute model definition in ${1}.cpp" >&2
+        exit 1
     fi
 fi
-
-exit 0

@@ -8,8 +8,8 @@ and owner of the OPENFOAM® and OpenCFD® trade marks.
 ## Dependencies
 
 PTOF is meant to be used on a Linux system. It has mostly been tested under
-Ubuntu v22, 24, and 26 and Fedora 45. It is also expected to work on MacOS but
-is less tested there.
+Ubuntu v>=22 and Fedora 45. It is also expected to work on MacOS but is no
+longer actively tested there.
 
 Required external libraries (free and open-source):
 - OpenFOAM : CFD software (https://www.openfoam.com/)
@@ -23,17 +23,24 @@ the developer version of OpenFOAM are needed.
 ## Documentation
 
 Basic information on code structure, compilation, and execution is given in
-`doc/Manual/Manual.pdf`. Doxygen documentation can be found in `doc/Doxygen`.
-The compiled doxygen documentation is not currently online. To compile and view
-it, make sure you have Doxygen, Graphviz, and Latex (e.g., `texlive-full`)
-installed (all free and available in common repositories like apt), go to the
-`doc` folder, and execute 
+`doc/manual`. Doxygen documentation can be found in `doc/doxygen`. The compiled
+doxygen documentation is not currently online, and neither is the manual PDF.
+To compile the manual, you need LaTeX installed (e.g., `texlive-full`). Go to
+the `doc/manual` folder and compile `manual.tex`:
 
 ```
-doxygen Doxyfile
+pdflatex manual.tex
 ```
 
-Then open the `doc/html/index.html` file to view it in a browser.
+To compile and view the Doxygen documentation, make sure you have Doxygen,
+Graphviz, and LaTeX installed (all free and available in common package
+managers like apt and dnf), go to the `doc/doxygen` folder, and execute:
+
+```
+doxygen
+```
+
+Then, open the `doc/html/index.html` file to view it in a browser.
 
 ## Notes and known issues
 
@@ -51,9 +58,6 @@ Then open the `doc/html/index.html` file to view it in a browser.
   Demand-driven mesh and mesh search tool data must be precomputed in serial
   before being used in parallel. When implementing extensions, be careful to
   verify that all necessary data is precomputed.
-- Attempting to compile different models or parallel settings corresponding to
-  the same cpp file at the same time is not safe, as it can lead to concurrent
-  modifications to the same file.
 - Output positions are usually interpolated linearly and corrected to the
   nearest cell center if outside mesh. Still, it is possible that whether an
   output position is in the mesh depends on the precision of output. In

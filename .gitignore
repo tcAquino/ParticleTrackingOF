@@ -1,5 +1,7 @@
-.DS_Store
-._.DS_Store
-.cache/
-compile_commands.json
-.clang-tidy
+/*
+!.gitignore
+!/doc/
+!/src/
+!/include/
+!/LICENSE.txt
+!/README.md

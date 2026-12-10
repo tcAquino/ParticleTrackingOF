@@ -1,10 +1,1 @@
-/*
-!.gitignore
-!ParticleTrackingOF.cpp
-!ParticleTrackingOF_TwoPhaseNonStationary.cpp
-!Makefile
-!ptof_make
-!ptof_make_all
-!ptof_set_model
-!models
-!bash_completion
+/build/

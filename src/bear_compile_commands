@@ -1,0 +1,9 @@
+#!/bin/bash
+set -e
+
+./ptof_set_model ParticleTrackingOF advection_diffusion_2d serial
+./ptof_set_model \
+    ParticleTrackingOF_TwoPhaseNonStationary advection_diffusion_2d serial
+make clean
+bear --output ../compile_commands.json -- make serial
+make clean
