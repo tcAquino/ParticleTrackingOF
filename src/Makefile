@@ -1,12 +1,16 @@
 BUILD ?= release
 
-BUILD_DIR_BASE := build
-BUILD_DIR ?= $(BUILD_DIR_BASE)/default
+PTHBUILD_BASE ?= build
+PTHBUILD ?= $(PTHBUILD_BASE)/default
+PTHBIN_BASE ?= ../bin
+PTHBIN.release := $(PTHBIN_BASE)/release
+PTHBIN.debug := $(PTHBIN_BASE)/debug
+PTHBIN ?= $(PTHBIN.$(BUILD))
 
-SRC_PTOF := $(or $(wildcard $(BUILD_DIR)/ParticleTrackingOF.cpp),\
+SRC_PTOF := $(or $(wildcard $(PTHBUILD)/ParticleTrackingOF.cpp),\
 ParticleTrackingOF.cpp)
 SRC_PTOF_TP := $(or $(wildcard \
-$(BUILD_DIR)/ParticleTrackingOF_TwoPhaseNonStationary.cpp),\
+$(PTHBUILD)/ParticleTrackingOF_TwoPhaseNonStationary.cpp),\
 ParticleTrackingOF_TwoPhaseNonStationary.cpp)
 
 ifneq ($(findstring darwin,$(WM_ARCH)),)
@@ -18,10 +22,6 @@ endif
 PTHOFINC ?= $(FOAM_SRC)
 PTHOFLIB ?= $(FOAM_LIBBIN)
 PTH ?= ../include
-PTHBIN_BASE ?= ../bin
-PTHBIN.release = $(PTHBIN_BASE)/release
-PTHBIN.debug = $(PTHBIN_BASE)/debug
-PTHBIN ?= $(PTHBIN.$(BUILD))
 
 OPT.release := -DNDEBUG -O3
 OPT.debug := -DFULLDEBUG -g -O0
@@ -80,7 +80,7 @@ DFLAGS := $(DFLAGS.$(BUILD))
 
 .DEFAULT_GOAL := all
 
-DEPS := $(wildcard $(BUILD_DIR)/*.d)
+DEPS := $(wildcard $(PTHBUILD)/*.d)
 -include $(DEPS)
 
 
@@ -100,22 +100,22 @@ ParticleTrackingOF_TwoPhaseNonStationary_parallel
 
 # Serial compile rules
 
-$(BUILD_DIR)/ParticleTrackingOF_serial.o: $(SRC_PTOF)
+$(PTHBUILD)/ParticleTrackingOF_serial.o: $(SRC_PTOF)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) $(DFLAGS) $(INC) -o $@ -c $<
 
-$(BUILD_DIR)/ParticleTrackingOF_TwoPhaseNonStationary_serial.o: $(SRC_PTOF_TP)
+$(PTHBUILD)/ParticleTrackingOF_TwoPhaseNonStationary_serial.o: $(SRC_PTOF_TP)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) $(DFLAGS) $(INC) -o $@ -c $<
 
 
 # Parallel compile rules
 
-$(BUILD_DIR)/ParticleTrackingOF_parallel.o: $(SRC_PTOF)
+$(PTHBUILD)/ParticleTrackingOF_parallel.o: $(SRC_PTOF)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) $(DFLAGS) $(PFLAGS) $(INC) $(PINC) -o $@ -c $<
 
-$(BUILD_DIR)/ParticleTrackingOF_TwoPhaseNonStationary_parallel.o: \
+$(PTHBUILD)/ParticleTrackingOF_TwoPhaseNonStationary_parallel.o: \
 $(SRC_PTOF_TP)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) $(DFLAGS) $(PFLAGS) $(INC) $(PINC) -o $@ -c $<
@@ -123,23 +123,23 @@ $(SRC_PTOF_TP)
 
 # Link rules
 
-ParticleTrackingOF_serial: $(BUILD_DIR)/ParticleTrackingOF_serial.o
+ParticleTrackingOF_serial: $(PTHBUILD)/ParticleTrackingOF_serial.o
 	@mkdir -p $(PTHBIN)
 	$(CXX) $(LIB) $(WFLAGS) $(DFLAGS) $(OPT) -o $(PTHBIN)/$@ $< $(LFLAGS)
 
 ParticleTrackingOF_TwoPhaseNonStationary_serial: \
-$(BUILD_DIR)/ParticleTrackingOF_TwoPhaseNonStationary_serial.o
+$(PTHBUILD)/ParticleTrackingOF_TwoPhaseNonStationary_serial.o
 	@mkdir -p $(PTHBIN)
 	$(CXX) $(LIB) $(WFLAGS) $(DFLAGS) $(OPT) \
 		-o $(PTHBIN)/$@ $< $(LFLAGST)
 
-ParticleTrackingOF_parallel: $(BUILD_DIR)/ParticleTrackingOF_parallel.o
+ParticleTrackingOF_parallel: $(PTHBUILD)/ParticleTrackingOF_parallel.o
 	@mkdir -p $(PTHBIN)
 	$(CXX) $(LIB) $(PLIB) $(WFLAGS) $(DFLAGS) $(OPT) \
 		-o $(PTHBIN)/$@ $< $(LFLAGS) $(PLFLAGS)
 
 ParticleTrackingOF_TwoPhaseNonStationary_parallel: \
-$(BUILD_DIR)/ParticleTrackingOF_TwoPhaseNonStationary_parallel.o
+$(PTHBUILD)/ParticleTrackingOF_TwoPhaseNonStationary_parallel.o
 	@mkdir -p $(PTHBIN)
 	$(CXX) $(LIB) $(PLIB) $(WFLAGS) $(DFLAGS) $(OPT) \
 		-o $(PTHBIN)/$@ $< $(LFLAGST) $(PLFLAGS)
@@ -148,5 +148,5 @@ $(BUILD_DIR)/ParticleTrackingOF_TwoPhaseNonStationary_parallel.o
 # Cleanup
 
 clean:
-	rm -rf $(BUILD_DIR_BASE)
+	rm -rf $(PTHBUILD_BASE)
 	rm -rf $(PTHBIN_BASE)

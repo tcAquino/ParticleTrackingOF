@@ -1,37 +1,33 @@
 #!/bin/bash
-# Parameters:
-# - Main cpp file name, without extension
-# - Parallelization option
-# - Build mode (optional)
-# Exit codes:
-# 0 - Success
-# 1 - Failure
 
 cd "$(dirname "$(readlink -f "$0")")" ||
     { echo "$(basename "$0"): could not cd to script path" >&2 ; exit 1 ; }
+
+if [[ "$#" -ne 2 ]] && [[ "$#" -ne 3 ]] ; then
+    echo -e "$(basename "$0"): parameters:
+- Main cpp file name, without extension
+- Parallelization (serial|parallel)
+- Build mode (release|debug) [release]" >&2
+    exit 1
+fi
 
 green='\033[1;32m'
 red='\033[1;31m'
 nc='\033[0m'
 
-if [[ "$#" -ne 2 ]] && [[ "$#" -ne 3 ]] ; then
-    echo -e "$(basename "$0"): ${red}bad parameters${nc}" >&2
-    exit 1
-fi
-
 script_dir=$(dirname -- "$( readlink -f -- "$0"; )")
-readarray -t models < "$script_dir/models"
+readarray -t models < "${script_dir}/models"
 
 err=0
 for model in "${models[@]}"
 do
-    ./ptof_make "${1}" "$model" "${2}" ${3}
+    ./ptof_make "${1}" "${model}" "${2}" ${3}
     ((err+=$?))
 done
 
 if [[ err -ne 0 ]] ; then
     echo -e "$(basename "$0"): \
-${red}$err model compilations failed${nc}" >&2
+${red}${err} model compilations failed${nc}" >&2
     exit 1
 else
     echo -e "$(basename "$0"): \

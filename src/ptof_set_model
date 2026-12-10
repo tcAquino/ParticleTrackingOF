@@ -1,9 +1,4 @@
 #!/bin/bash
-# Parameters:
-# - Main cpp file name, without extension
-# - Model name
-# - Parallelization option (serial or parallel)
-# - Output directory (build/default by default)
 # Exit codes:
 # 0 - Success
 # 1 - Failure
@@ -11,22 +6,15 @@
 cd "$(dirname "$(readlink -f "$0")")" ||
     { echo "$(basename "$0"): could not cd to script path" ; exit 1 ; }
 
-if [[ "$#" -le 2 ]] ; then
-    echo "$(basename "$0"): \
-expected model name and parallelization option" >&2
-    exit 1
+if [[ "$#" -ne 3 ]] && [[ "$#" -ne 4 ]] ; then
+    echo "$(basename "$0"): parameters:
+- Main cpp file name, without extension
+- Model
+- Parallelization option (serial|parallel)
+- Output directory [build/default]" >&2
 fi
 
-if [[ "${3,,}" = "serial" ]] ; then
-    parallel="Serial"
-elif [[ "${3,,}" = "parallel" ]] ; then
-    parallel="Parallel"
-else
-    echo "$(basename "$0"): \
-parallelization option should be serial or parallel, got ${3}" >&2
-    exit 1
-fi
-
+parallel=${3^}
 build_dir="${4:-.}"
 mkdir -p "${build_dir}"
 
