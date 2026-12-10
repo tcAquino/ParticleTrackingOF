@@ -68,9 +68,11 @@ LFLAGS := -ltbb \
 -lPstream \
 -lfiniteVolume \
 -lmeshTools \
--lOpenFOAM \
--Wl,-undefined,dynamic_lookup
-LFLAGST = $(LFLAGS) -ltwoPhaseProperties
+-lOpenFOAM
+ifneq ($(findstring darwin,$(WM_ARCH)),)
+	LFLAGS += -Wl,-undefined,dynamic_lookup
+endif
+LFLAGST := $(LFLAGS) -ltwoPhaseProperties
 
 DFLAGS.release :=
 DFLAGS.debug := -ggdb3 -D_GLIBCXX_ASSERTIONS -fsanitize=address
