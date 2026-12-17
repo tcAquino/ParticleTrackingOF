@@ -3,11 +3,13 @@
 # 0 - Success
 # 1 - Failure
 
+script=$(basename "$0")
+
 cd "$(dirname "$(readlink -f "$0")")" ||
-    { echo "$(basename "$0"): could not cd to script path" ; exit 1 ; }
+    { echo "${script}: could not cd to script path" ; exit 1 ; }
 
 if [[ "$#" -ne 3 ]] && [[ "$#" -ne 4 ]] ; then
-    echo "$(basename "$0"): parameters:
+    echo "${script}: parameters:
 - Main cpp file name, without extension
 - Model
 - Parallelization option (serial|parallel)
@@ -17,47 +19,42 @@ fi
 parallel=${3^}
 build_dir="${4:-.}"
 mkdir -p "${build_dir}"
+tmp="${build_dir}/${1}.cpp.tmp"
+trap "rm -f '$tmp'" EXIT
+orig=${1}.cpp
+dest="${build_dir}/${orig}"
 
-match="$(grep -nosm 1 "using ParallelOption =[^;]*;$" ${1}.cpp)"
-if [[ -z "$match" ]] ; then
-    echo "$(basename "$0"): \
-parallelization option not found in ${1}.cpp; \
+match_par="$(grep -nosm 1 "using ParallelOption =[^;]*;$" "${orig}")"
+if [[ -z "$match_par" ]]; then
+    echo "${script}:\
+parallelization option not found in ${file};\
 declaration must be in a single line" >&2
     exit 1
-else
-    lineno="$(cut -d ':' -f1 <<< "$match")"
-    pattern="$(cut -d ':' -f 2- <<< "$match")"
-    replacement="using ParallelOption = par::ParallelOptions::${parallel};"
-    if ! {
-            sed "${lineno}s/${pattern}/${replacement}/" "${1}.cpp" \
-                > "${build_dir}/${1}.cpp.tmp" &&
-                mv "${build_dir}/${1}.cpp.tmp" "${build_dir}/${1}.cpp"
-        }; then
-        rm -f "${build_dir}/${1}.cpp.tmp"
-        echo "$(basename "$0"):\
-failed to substitute parallel option in ${1}.cpp" >&2
-        exit 1
-    fi
 fi
 
-match="$(grep -nosm 1 "using Model =[^;]*;$" ${1}.cpp)"
-if [[ -z "$lineno" ]] ; then
-    echo "$(basename "$0"): \
-model definition not found in ${1}.cpp; \
+match_mod="$(grep -nosm 1 "using Model =[^;]*;$" "${orig}")"
+if [[ -z "$match_mod" ]]; then
+    echo "${script}:\
+model definition not found in ${file};\
 declaration must be in a single line" >&2
     exit 1
-else
-    lineno="$(cut -d ':' -f1 <<< "$match")"
-    pattern="$(cut -d ':' -f 2- <<< "$match")"
-    replacement="using Model = ptof::Model::${2};"
-    if ! {
-            sed "${lineno}s/${pattern}/${replacement}/" "${1}.cpp" \
-                > "${build_dir}/${1}.cpp.tmp" &&
-                mv "${build_dir}/${1}.cpp.tmp" "${build_dir}/${1}.cpp"
-        }; then
-        rm -f "${build_dir}/${1}.cpp.tmp"
-        echo "$(basename "$0"):\
-failed to substitute model definition in ${1}.cpp" >&2
-        exit 1
-    fi
+fi
+
+ineno_par="${match_par%%:*}"
+pattern_par="${match_par#*:}"
+replacement_par="using ParallelOption = par::ParallelOptions::${parallel};"
+
+lineno_mod="${match_mod%%:*}"
+pattern_mod="${match_mod#*:}"
+replacement_mod="using Model = ptof::Model::${2};"
+
+if ! sed -e "${lineno_par}s/${pattern_par}/${replacement_par}/" \
+         -e "${lineno_mod}s/${pattern_mod}/${replacement_mod}/" \
+         "${orig}" > "$tmp"; then
+    echo "${prog}: failed to substitute definitions in ${file}" >&2
+    exit 1
+fi
+
+if ! cmp -s "$tmp" "$dest"; then
+        mv "$tmp" "$dest"
 fi
