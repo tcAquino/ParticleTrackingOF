@@ -32,7 +32,6 @@ parallel=${3,,}
 target="${1}_${parallel}"
 exec="${1}_${parallel}_${2}"
 build_dir="build/${build}_${target}_${2}"
-trap 'rm -rf "${build_dir}"' EXIT
 ./ptof_set_model "${1}" "${2}" "${parallel}" "${build_dir}" || exit 1
 
 echo -e "$(basename "$0"): \
