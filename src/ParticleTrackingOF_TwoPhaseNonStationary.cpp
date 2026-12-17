@@ -34,8 +34,7 @@ template <typename ParallelOption> struct ExecutableInfo {
            io::line();
   };
 
-  inline static const std::string parameter_descriptions =
-      R"(
+  inline static const std::string parameter_descriptions = std::string{R"(
 - Case directory [.].
 - Name of transport parameter set.
 - Name of phase parameter set.
@@ -44,11 +43,10 @@ template <typename ParallelOption> struct ExecutableInfo {
 - Name of initial condition parameter set.
 - Name of output parameter set.
 - Output file identifier [Based on parameter set names].
-- Run number (nonnegative integer to index output) [].)" +
-      std::string{(!std::is_same_v<ParallelOption, par::ParallelOptions::Serial>
-                       ? "\n"
-                         "- Number of parallel threads.\n"
-                       : "")};
+- Run number (nonnegative integer to index output) [].
+)"} + (!std::is_same_v<ParallelOption, par::ParallelOptions::Serial>
+           ? "- Number of parallel threads.\n"
+           : "");
 
   inline static const int nr_parameters =
       useful::pattern_matches_count("- ", parameter_descriptions);
@@ -61,7 +59,6 @@ template <typename ParallelOption> struct ExecutableInfo {
     output << io::line();
     return output;
   }
-
 
   inline static std::ostream &help(std::ostream &output) {
     output << io::line()
@@ -412,9 +409,8 @@ int main(int argc, char *argv[]) {
       ptof::info_time(std::cout, params_output, current_time);
       Phase::update_effective_velocity_and_phase_field(
           velocity_field, carrier_phase_field,
-          next_time_index < flow_times.size()
-              ? next_flow_time
-              : previous_flow_time,
+          next_time_index < flow_times.size() ? next_flow_time
+                                              : previous_flow_time,
           params_transport, params_phase);
       output.update(current_time, flow_times[next_time_index - 1],
                     next_flow_time.value() <

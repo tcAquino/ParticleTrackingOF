@@ -27,8 +27,7 @@ template <typename ParallelOption> struct ExecutableInfo {
     return io::line() + "ParticleTrackingOF\n" + io::line();
   };
 
-  inline static const std::string parameter_descriptions =
-      R"(
+  inline static const std::string parameter_descriptions = std::string{R"(
 - Case directory [.].
 - Name of transport parameter set.
 - Name of reaction parameter set [none].
@@ -37,10 +36,9 @@ template <typename ParallelOption> struct ExecutableInfo {
 - Name of output parameter set.
 - Output file identifier [Based on parameter set names].
 - Run number (nonnegative integer to index output) [].
-)" + std::string{(!std::is_same_v<ParallelOption, par::ParallelOptions::Serial>
-                      ? "\n"
-                        "- Number of parallel threads.\n"
-                      : "")};
+)"} + (!std::is_same_v<ParallelOption, par::ParallelOptions::Serial>
+           ? "- Number of parallel threads.\n"
+           : "");
 
   inline static const int nr_parameters =
       useful::pattern_matches_count("- ", parameter_descriptions);
@@ -49,8 +47,7 @@ template <typename ParallelOption> struct ExecutableInfo {
     output << io::line()
            << "Executable parameters (pass '' for default in []):\n"
            << io::line() << "Number of parameters: " << nr_parameters
-           << parameter_descriptions;
-    output << io::line();
+           << parameter_descriptions << io::line();
     return output;
   }
 
