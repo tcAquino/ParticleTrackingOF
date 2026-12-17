@@ -78,7 +78,7 @@ DFLAGS.release :=
 DFLAGS.debug := -ggdb3 -D_GLIBCXX_ASSERTIONS -fsanitize=address
 DFLAGS := $(DFLAGS.$(BUILD))
 
-.PHONY: all serial parallel clean
+.PHONY: all serial parallel clean clean-build
 
 .DEFAULT_GOAL := all
 
@@ -149,6 +149,8 @@ $(PTHBUILD)/ParticleTrackingOF_TwoPhaseNonStationary_parallel.o
 
 # Cleanup
 
-clean:
+clean-build:
 	rm -rf $(PTHBUILD_BASE)
+
+clean: clean-build
 	rm -rf $(PTHBIN_BASE)
