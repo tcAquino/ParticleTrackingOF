@@ -42,7 +42,6 @@
   \endgroup
 }
 
-
 \title{\textit{ParticleTrackingOF} manual}
 % \date{}
 \author{Tom\'as Aquino}
@@ -206,7 +205,8 @@ specific to the build and model is created instead, so that multiple different
 builds can be compiled simultaneously. Specific model subdirectories are
 deleted upon compilation, although the default build directory is not. To
 remove the full \lstinline{src/build} and \lstinline{bin} directories, use
-\lstinline{make clean}.
+\lstinline{make clean}. To remove just the former, use
+\lstinline{make clean-build} .
 
 If you require a \lstinline{compile_commands.json} file, running
 \lstinline{./bear_compile_commands} in the \lstinline{src} directory produces
