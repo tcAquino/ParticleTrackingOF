@@ -1,9 +1,9 @@
 #!/bin/bash
 
 cd "$(dirname "$(readlink -f "$0")")" ||
-    { echo "$(basename "$0"): could not cd to script path" >&2 ; exit 1 ; }
+    { echo "$(basename "$0"): could not cd to script path" >&2; exit 1; }
 
-if [[ "$#" -ne 2 ]] && [[ "$#" -ne 3 ]] ; then
+if [[ "$#" -ne 2 ]] && [[ "$#" -ne 3 ]]; then
     echo -e "$(basename "$0"): parameters:
 - Main cpp file name, without extension
 - Parallelization (serial|parallel)
@@ -25,7 +25,7 @@ do
     ((err+=$?))
 done
 
-if [[ err -ne 0 ]] ; then
+if [[ err -ne 0 ]]; then
     echo -e "$(basename "$0"): \
 ${red}${err} model compilations failed${nc}" >&2
     exit 1

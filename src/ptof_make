@@ -1,9 +1,9 @@
 #!/bin/bash
 
 cd "$(dirname "$(readlink -f "$0")")" ||
-    { echo "$(basename "$0"): could not cd to script path" >&2 ; exit 1 ; }
+    { echo "$(basename "$0"): could not cd to script path" >&2; exit 1; }
 
-if [[ "$#" -ne 3 ]] && [[ "$#" -ne 4 ]] ; then
+if [[ "$#" -ne 3 ]] && [[ "$#" -ne 4 ]]; then
         echo "$(basename "$0"): parameters:
 - Main cpp file name, without extension
 - Model name
@@ -16,8 +16,8 @@ green='\033[1;32m'
 red='\033[1;31m'
 nc='\033[0m'
 
-if [[ "$#" -eq 4 ]] ; then
-    if [[ "$4" != "debug" ]] && [[ "$4" != "release" ]] ; then
+if [[ "$#" -eq 4 ]]; then
+    if [[ "$4" != "debug" ]] && [[ "$4" != "release" ]]; then
 	    echo -e "$(basename "$0"): \
 ${red}build mode should be release or debug, got $4${nc}" >&2
 	    exit 1
@@ -40,9 +40,9 @@ make BUILD="$build" \
      PTHBIN="${build_dir}" \
      PTHBUILD="${build_dir}" \
      "${target}"
-if [[ $? -eq 0 ]] ; then
+if [[ $? -eq 0 ]]; then
     mkdir -p "${pthbin}" && mv "${build_dir}/${target}" "${pthbin}/${exec}"
-    if [[ "$?" -ne 0 ]] ; then
+    if [[ "$?" -ne 0 ]]; then
 	    echo -e "$(basename "$0"):\
 ${red}failed (compilation suceeded, but move failed)${nc}" >&2
 	    exit 1

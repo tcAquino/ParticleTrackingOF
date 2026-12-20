@@ -32,7 +32,7 @@ _ptof_make() {
     local dir="$dir_script"
     local script=ptof_make
     local cmd_name=`realpath "$1"`
-    if [[ "$cmd_name" == "$dir/$script" ]] ; then
+    if [[ "$cmd_name" == "$dir/$script" ]]; then
         case $COMP_CWORD in
             1)
                 local word="${COMP_WORDS[1]}"

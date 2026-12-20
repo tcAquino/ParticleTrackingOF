@@ -6,9 +6,9 @@
 script=$(basename "$0")
 
 cd "$(dirname "$(readlink -f "$0")")" ||
-    { echo "${script}: could not cd to script path" ; exit 1 ; }
+    { echo "${script}: could not cd to script path"; exit 1; }
 
-if [[ "$#" -ne 3 ]] && [[ "$#" -ne 4 ]] ; then
+if [[ "$#" -ne 3 ]] && [[ "$#" -ne 4 ]]; then
     echo "${script}: parameters:
 - Main cpp file name, without extension
 - Model
