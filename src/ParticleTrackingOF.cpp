@@ -55,15 +55,15 @@ template <typename ParallelOption> struct ExecutableInfo {
     output << io::line()
            << "Help options (pass any number after -h / --help):\n"
            << io::line(80, false) << R"(
--a / --all : All available info.
--e / --executable : Main executable info.
--g / --geometry : Geometry info.
--d / --directories-of : OpenFOAM directories info.
--t / --transport : Transport info.
--r / --reaction : Reaction info.
--s / --solvers : Solvers info.
--i / --initial-condition : Initial condition info.
--o / --output : Output info.
+-a, --all                All available info.
+-e, --executable         Main executable info.
+-g, --geometry           Geometry info.
+-d, --directories-of     OpenFOAM directories info.
+-t, --transport          Transport info.
+-r, --reaction           Reaction info.
+-s, --solvers            Solvers info.
+-i, --initial-condition  Initial condition info.
+-o, --output             Output info.
 )" << io::line();
     return output;
   }
