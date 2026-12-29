@@ -36,13 +36,12 @@ build_dir="build/${build}_${target}_${2}"
 
 echo -e "$(basename "$0"): \
 ${green}making ${1} ${3,,} executable for model ${2} (${build} build)...${nc}"
-make BUILD="$build" \
+if make BUILD="$build" \
      PTHBIN="${build_dir}" \
      PTHBUILD="${build_dir}" \
-     "${target}"
-if [[ $? -eq 0 ]]; then
-    mkdir -p "${pthbin}" && mv "${build_dir}/${target}" "${pthbin}/${exec}"
-    if [[ "$?" -ne 0 ]]; then
+     "${target}"; then
+    if mkdir -p "${pthbin}" &&
+            mv "${build_dir}/${target}" "${pthbin}/${exec}"; then
 	    echo -e "$(basename "$0"):\
 ${red}failed (compilation suceeded, but move failed)${nc}" >&2
 	    exit 1

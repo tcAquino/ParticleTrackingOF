@@ -20,14 +20,14 @@ parallel=${3^}
 build_dir="${4:-.}"
 mkdir -p "${build_dir}"
 tmp="${build_dir}/${1}.cpp.tmp"
-trap "rm -f '$tmp'" EXIT
+trap 'rm -f $tmp' EXIT
 orig=${1}.cpp
 dest="${build_dir}/${orig}"
 
 match_par="$(grep -nosm 1 "using ParallelOption =[^;]*;$" "${orig}")"
 if [[ -z "$match_par" ]]; then
     echo "${script}:\
-parallelization option not found in ${file};\
+parallelization option not found in ${orig};\
 declaration must be in a single line" >&2
     exit 1
 fi
@@ -35,12 +35,12 @@ fi
 match_mod="$(grep -nosm 1 "using Model =[^;]*;$" "${orig}")"
 if [[ -z "$match_mod" ]]; then
     echo "${script}:\
-model definition not found in ${file};\
+model definition not found in ${orig};\
 declaration must be in a single line" >&2
     exit 1
 fi
 
-ineno_par="${match_par%%:*}"
+lineno_par="${match_par%%:*}"
 pattern_par="${match_par#*:}"
 replacement_par="using ParallelOption = par::ParallelOptions::${parallel};"
 
@@ -51,7 +51,7 @@ replacement_mod="using Model = ptof::Model::${2};"
 if ! sed -e "${lineno_par}s/${pattern_par}/${replacement_par}/" \
          -e "${lineno_mod}s/${pattern_mod}/${replacement_mod}/" \
          "${orig}" > "$tmp"; then
-    echo "${prog}: failed to substitute definitions in ${file}" >&2
+    echo "${script}: failed to substitute definitions in ${orig}" >&2n
     exit 1
 fi
 

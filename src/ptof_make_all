@@ -21,7 +21,7 @@ readarray -t models < "${script_dir}/models"
 err=0
 for model in "${models[@]}"
 do
-    ./ptof_make "${1}" "${model}" "${2}" ${3}
+    ./ptof_make "${1}" "${model}" "${2}" "${3}"
     ((err+=$?))
 done
 
